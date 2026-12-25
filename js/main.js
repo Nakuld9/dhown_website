@@ -1,98 +1,39 @@
-// %% Nav scroll effect %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-const nav = document.querySelector('.nav');
-window.addEventListener('scroll', () => {
-  nav?.classList.toggle('scrolled', window.scrollY > 40);
-}, { passive: true });
-
-// %% Mobile hamburger %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-const hamburger = document.querySelector('.nav-hamburger');
-const mobileMenu = document.querySelector('.nav-mobile');
-hamburger?.addEventListener('click', () => {
-  mobileMenu?.classList.toggle('open');
-});
-document.querySelectorAll('.nav-mobile .nav-link, .nav-mobile .btn').forEach(el => {
-  el.addEventListener('click', () => mobileMenu?.classList.remove('open'));
+// Mobile menu
+const menuBtn = document.querySelector('.menu-btn');
+const menu = document.getElementById('menu');
+menuBtn?.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+  menuBtn.textContent = open ? 'Close' : 'Menu';
 });
 
-// %% Scroll reveal %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('visible');
-      observer.unobserve(e.target);
+// Homepage: change the cloth behind the headline
+const cloth = document.querySelector('.hero-cloth');
+document.querySelectorAll('.picker button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.dataset.cloth;
+    let img = cloth.querySelector(`img[data-cloth="${code}"]`);
+    if (!img) {
+      img = new Image();
+      img.dataset.cloth = code;
+      img.alt = '';
+      const small = window.matchMedia('(max-width: 760px)').matches;
+      img.src = `/images/hero/${code}${small ? '-m' : ''}.webp`;
+      cloth.append(img);
     }
+    document.querySelectorAll('.picker button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    const link = document.getElementById('cloth-name');
+    link.textContent = btn.getAttribute('aria-label');
+    link.href = `/products.html#${code}`;
+    const show = () => {
+      if (btn.getAttribute('aria-pressed') !== 'true') return;
+      cloth.querySelectorAll('img').forEach(i => i.classList.toggle('on', i === img));
+    };
+    if (img.complete) requestAnimationFrame(show); else img.addEventListener('load', show, { once: true });
   });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-document.querySelectorAll('[data-reveal]').forEach((el, i) => {
-  el.style.transitionDelay = (i % 4) * 0.08 + 's';
-  observer.observe(el);
 });
 
-// %% Active nav link %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-const path = window.location.pathname.replace(/\/$/, '').split('/').pop() || 'index.html';
-document.querySelectorAll('.nav-link, .nav-mobile .nav-link').forEach(link => {
-  const href = link.getAttribute('href') || '';
-  if (href.includes(path) || (path === '' && href.includes('index'))) {
-    link.classList.add('active');
-  }
-});
-
-// %% Formspree form AJAX %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-const form = document.getElementById('enquiry-form');
-form?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = form.querySelector('button[type="submit"]');
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
-  try {
-    const data = new FormData(form);
-    await fetch(form.action, {
-      method: 'POST',
-      body: data,
-      headers: {
-        'Accept': 'application/json'
-      }
-    });
-    form.reset();
-    const success = document.getElementById('form-success');
-    if (success) { success.style.display = 'block'; }
-    btn.textContent = 'Sent!';
-  } catch (err) {
-    console.error(err);
-    btn.textContent = 'Send Enquiry';
-    btn.disabled = false;
-    alert('Something went wrong. Please email us directly.');
-  }
-});
-
-// %% Counter animation %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function animateCounter(el, target, suffix = '') {
-  let start = 0;
-  const duration = 1800;
-  const step = timestamp => {
-    if (!start) start = timestamp;
-    const progress = Math.min((timestamp - start) / duration, 1);
-    const ease = 1 - Math.pow(1 - progress, 3);
-    el.textContent = Math.floor(ease * target) + suffix;
-    if (progress < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-const counterObserver = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      const el = e.target;
-      animateCounter(el, parseInt(el.dataset.count), el.dataset.suffix || '');
-      counterObserver.unobserve(el);
-    }
-  });
-}, { threshold: 0.5 });
-
-document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
-
-// %% Fabric detail modal %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+// Fabric details
 const PRODUCTS = {
   SJ: {
     name: 'Single Jersey',
@@ -104,7 +45,6 @@ const PRODUCTS = {
     construction: 'Single needle bed, one yarn feed per course',
     properties: ['Lightweight & breathable', 'Excellent drape', 'Soft hand feel', 'Easy to print & dye', 'Slight curl at raw edges'],
     applications: ['T-Shirts', 'Innerwear', 'Casual Wear', 'Basics', 'Sportswear Linings'],
-    bgClass: 'fabric-sj-bg',
   },
   RB: {
     name: 'Rib Fabric',
@@ -116,7 +56,6 @@ const PRODUCTS = {
     construction: 'Double needle bed, alternating knit-purl columns',
     properties: ['High horizontal elasticity', 'Strong shape recovery', 'Flat, curl-free edges', 'Good lengthwise stability', 'Available 1×1, 2×2, 2×1'],
     applications: ['Sportswear', 'Cuffs & Collars', 'Active Wear', 'Waistbands', 'Neckbands'],
-    bgClass: 'fabric-rb-bg',
   },
   IL: {
     name: 'Interlock',
@@ -128,7 +67,6 @@ const PRODUCTS = {
     construction: 'Two interlocked rib layers, smooth on both faces',
     properties: ['Smooth face on both sides', 'More stable than Single Jersey', 'Minimal curling', 'Heavier hand', 'Good body and drape'],
     applications: ['Polo Shirts', 'Premium Innerwear', 'Babywear', 'Loungewear', 'Premium T-Shirts'],
-    bgClass: 'fabric-il-bg',
   },
   TV: {
     name: 'Terry Velour',
@@ -140,7 +78,6 @@ const PRODUCTS = {
     construction: 'Ground + pile yarn, sheared pile (velour) or unsheared (terry)',
     properties: ['Superior moisture absorption', 'Plush, velvety surface', 'Dense pile structure', 'Excellent softness', 'High durability'],
     applications: ['Bathrobes', 'Towelling', 'Premium Sportswear', 'Luxury Loungewear', 'Spa Products'],
-    bgClass: 'fabric-tv-bg',
   },
   SL: {
     name: 'Single Lacoste',
@@ -152,7 +89,6 @@ const PRODUCTS = {
     construction: 'Two-feed piqué with eyelet mesh, single needle bed',
     properties: ['Breathable mesh structure', 'More structured than SJ', 'Good shape retention', 'Moisture managing', 'Clean appearance'],
     applications: ['Polo Shirts', 'Corporate Wear', 'Sportswear', 'School Uniforms', 'Performance Tops'],
-    bgClass: 'fabric-lacoste-bg',
   },
   DL: {
     name: 'Double Lacoste',
@@ -164,7 +100,6 @@ const PRODUCTS = {
     construction: 'Three-feed piqué, denser two-layer structure',
     properties: ['Heavier than Single Lacoste', 'Richer surface texture', 'Premium fabric hand', 'Excellent shape retention', 'Durable construction'],
     applications: ['Premium Polo Shirts', 'Formal T-Shirts', 'Corporate Uniforms', 'Export Quality Tops', 'High-End Sportswear'],
-    bgClass: 'fabric-dl-bg',
   },
   PP: {
     name: 'Polo Pique',
@@ -176,7 +111,6 @@ const PRODUCTS = {
     construction: 'Piqué with raised woven-like surface, tuck stitch pattern',
     properties: ['Textured raised surface', 'Breathable & moisture-managing', 'Structured and firm', 'Professional appearance', 'Good colour retention'],
     applications: ['Polo Shirts', 'Performance Tops', 'Corporate Wear', 'Golf Shirts', 'Premium Sportswear'],
-    bgClass: 'fabric-lacoste-bg',
   },
   '3TF': {
     name: 'Three Thread Fleece',
@@ -188,7 +122,6 @@ const PRODUCTS = {
     construction: 'Three-yarn: face thread + stitch thread + pile thread',
     properties: ['Smooth jersey face', 'Soft brushed pile interior', 'Superior thermal insulation', 'Heavyweight body', 'Holds shape after washing'],
     applications: ['Hoodies', 'Sweatshirts', 'Winter Wear', 'Jackets', 'Workwear'],
-    bgClass: 'fabric-fleece-bg',
   },
   FT: {
     name: 'French Terry / Loop Terry',
@@ -200,7 +133,6 @@ const PRODUCTS = {
     construction: 'Jersey face with uncut loop yarn on reverse',
     properties: ['Smooth printable face', 'Uncut loops on reverse', 'Lightweight warmth', 'Good moisture absorption', 'Breathable drape'],
     applications: ['Athleisure', 'Loungewear', 'Sweatshirts', 'Casual Jackets', 'Active Wear'],
-    bgClass: 'fabric-ft-bg',
   },
   RF: {
     name: 'Russian Fleece',
@@ -212,7 +144,6 @@ const PRODUCTS = {
     construction: 'Fleece base with heavily brushed, dense napped interior',
     properties: ['Dense napped interior', 'Maximum thermal insulation', 'Heavy, substantial body', 'Wind-resistant outer face', 'Durable pile structure'],
     applications: ['Winter Jackets', 'Heavy Hoodies', 'Cold Weather Garments', 'Workwear', 'Outdoor Wear'],
-    bgClass: 'fabric-russian-bg',
   },
   AP: {
     name: 'Antipilling',
@@ -224,7 +155,6 @@ const PRODUCTS = {
     construction: 'Modified fibre and stitch engineering for surface stability',
     properties: ['Pill-resistant surface', 'Maintains new appearance', 'Durable through washing', 'Smooth consistent finish', 'Colour-fast'],
     applications: ['Sportswear', "Children's Wear", 'Quality Innerwear', 'Workwear', 'Uniforms'],
-    bgClass: 'fabric-anti-bg',
   },
   WF: {
     name: 'Waffle Knit',
@@ -236,7 +166,6 @@ const PRODUCTS = {
     construction: 'Alternating knit-purl grid creating 3D square cells',
     properties: ['3D cell structure traps warmth', 'Efficient warmth-to-weight ratio', 'Distinctive textural surface', 'Good stretch and recovery', 'Soft against skin'],
     applications: ['Thermal Wear', 'Bathrobes', 'Casual Fashion', 'Loungewear', 'Babywear'],
-    bgClass: 'fabric-waffle-bg',
   },
   PK: {
     name: 'P-Knit',
@@ -248,7 +177,6 @@ const PRODUCTS = {
     construction: 'Alternating knit-purl courses, reversible double-face',
     properties: ['Reversible — both faces usable', 'Horizontal ridge texture', 'Firm, structured body', 'Good dimensional stability', 'Premium fashion hand'],
     applications: ['Fashion Knitwear', 'Babywear', 'Casual Tops', 'Premium Loungewear', 'Designer Collections'],
-    bgClass: 'fabric-pknit-bg',
   },
   RK: {
     name: 'Rice Knit',
@@ -260,7 +188,6 @@ const PRODUCTS = {
     construction: 'Knit-purl stitch combinations in a fine repeating grid',
     properties: ['Subtle seed texture', 'Elevated fabric appearance', 'Good drape', 'Lightweight to medium weight', 'Soft hand feel'],
     applications: ['Fashion Tops', 'Casual Wear', 'Polo Shirts', "Women's Wear", 'Premium Basics'],
-    bgClass: 'fabric-rice-bg',
   },
   DK: {
     name: 'Dot Knit',
@@ -272,7 +199,6 @@ const PRODUCTS = {
     construction: 'Tuck stitch in repeating dot pattern on jersey ground',
     properties: ['Decorative dot pattern', 'Lightweight and airy', 'Feminine drape', 'Semi-sheer in fine counts', 'Distinctive pointelle effect'],
     applications: ["Women's Wear", 'Fashion Garments', 'Casual Tops', 'Knitwear Collections', 'Occasion Wear'],
-    bgClass: 'fabric-dot-bg',
   },
   MPP: {
     name: 'Micro-PP',
@@ -284,7 +210,6 @@ const PRODUCTS = {
     construction: 'Fine-gauge microfibre knit, single or interlock structure',
     properties: ['Ultra lightweight', 'Moisture wicking', 'Quick drying', 'Odour resistant', 'Non-absorbent base fibre'],
     applications: ['Activewear', 'Base Layers', 'Performance Wear', 'Athletic Innerwear', 'Sports Underlayers'],
-    bgClass: 'fabric-micro-bg',
   },
   TK: {
     name: 'Towel Knit',
@@ -296,7 +221,6 @@ const PRODUCTS = {
     construction: 'High-density loop-pile on jersey ground structure',
     properties: ['High moisture absorbency', 'Plush hand feel', 'Dense pile structure', 'Durable loop construction', 'Softens with washing'],
     applications: ['Face Towels', 'Hand Towels', 'Bath Linen', 'Beach Towels', 'Spa Textiles'],
-    bgClass: 'fabric-tv-bg',
   },
   FS: {
     name: 'Feeder Stripes',
@@ -308,7 +232,6 @@ const PRODUCTS = {
     construction: 'Multi-feeder single jersey; colours changed per course at feeder',
     properties: ['Colour knitted in, not printed', 'Colourfast and wash-durable', 'Crisp stripe definition', 'No colour bleeding between stripes', 'Flexible stripe width'],
     applications: ['Striped T-Shirts', 'Sportswear', 'School Uniforms', 'Casual Wear', 'Kidswear'],
-    bgClass: 'fabric-stripe-bg',
   },
   HC: {
     name: 'Honeycomb',
@@ -320,7 +243,6 @@ const PRODUCTS = {
     construction: 'Tuck and knit stitch combination creating hexagonal cells',
     properties: ['3D hexagonal surface pattern', 'Breathable air pockets', 'Structured and firm', 'Good shape retention', 'Distinctive premium texture'],
     applications: ['Polo Shirts', 'Casual Wear', 'Fashion Tops', 'Corporate Wear', 'Premium T-Shirts'],
-    bgClass: 'fabric-honey-bg',
   },
   FN: {
     name: 'Fancy Structures',
@@ -332,70 +254,68 @@ const PRODUCTS = {
     construction: 'Multi-stitch: Jacquard, tuck, float, plating combinations',
     properties: ['Fully custom construction', 'Premium aesthetic appeal', 'Unique texture and pattern', 'Export-quality execution', 'Sample before bulk'],
     applications: ['Fashion Wear', 'Premium Export Collections', 'Designer Collaborations', 'Custom Brand Projects', 'Luxury Garments'],
-    bgClass: 'fabric-fancy-bg',
   },
 };
 
-const modal      = document.getElementById('fabric-modal');
-const modalPanel = modal?.querySelector('.modal-panel');
+// Contact page: preselect the fabric when arriving from a fabric's details
+const fabricSelect = document.getElementById('fabric');
+const wanted = PRODUCTS[(new URLSearchParams(location.search).get('fabric') || '').toUpperCase()];
+if (fabricSelect && wanted) fabricSelect.value = wanted.name;
 
-function openModal(code) {
-  const p = PRODUCTS[code];
-  if (!p || !modal) return;
-
-  document.getElementById('modal-visual').className = 'modal-visual ' + p.bgClass;
-  const modalImg = document.getElementById('modal-img');
-  if (modalImg) {
-    // Mirror whatever the product card shows, so fabrics that have a real
-    // photo open with the photo and the rest fall back to the placeholder.
-    const card = document.querySelector(`.product-card[data-product="${code}"] .product-img`)
-              || document.querySelector(`img[src*="fabric-${code.toLowerCase()}."]`);
-    modalImg.src = card ? card.getAttribute('src') : `images/fabric-${code.toLowerCase()}.svg`;
-    modalImg.alt = card ? card.getAttribute('alt') : `${p.name} fabric texture`;
+// Enquiry form
+const form = document.getElementById('enquiry-form');
+form?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = form.querySelector('button[type="submit"]');
+  const msg = document.getElementById('form-msg');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  msg.hidden = true;
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`Form service answered ${res.status}`);
+    form.reset();
+    msg.className = 'form-msg';
+    msg.textContent = "Enquiry sent. We'll reply within 24 hours on business days.";
+  } catch (err) {
+    console.error(err);
+    msg.className = 'form-msg bad';
+    msg.textContent = 'The enquiry was not sent. Your details are still here: try again, or email nakul@dhownhosiery.com.';
   }
-  document.getElementById('modal-code').textContent = code;
-  document.getElementById('modal-badge').textContent = code;
-  document.getElementById('modal-title').textContent = p.name;
-  document.getElementById('modal-subtitle').textContent = p.subtitle;
-  document.getElementById('modal-desc').textContent = p.desc;
+  msg.hidden = false;
+  btn.disabled = false;
+  btn.textContent = 'Send enquiry';
+});
 
-  document.getElementById('modal-specs').innerHTML = [
-    { label: 'GSM Range',     val: p.gsm },
-    { label: 'Gauge',         val: p.gauge },
-    { label: 'Construction',  val: p.construction },
-    { label: 'Yarn Types',    val: p.yarn },
-  ].map(s => `<div class="modal-spec-item"><div class="modal-spec-label">${s.label}</div><div class="modal-spec-val">${s.val}</div></div>`).join('');
+// Products page: filter by family
+const cards = document.querySelectorAll('.product-card[data-product]');
+document.querySelectorAll('.filters button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    cards.forEach(c => { c.hidden = btn.dataset.family !== 'all' && c.dataset.family !== btn.dataset.family; });
+  });
+});
 
-  document.getElementById('modal-props').innerHTML =
-    p.properties.map(pr => `<span class="modal-prop">${pr}</span>`).join('');
-
-  document.getElementById('modal-apps').innerHTML =
-    p.applications.map(a => `<span class="modal-app">${a}</span>`).join('');
-
-  const wa = encodeURIComponent(`Hello, I am interested in your ${p.name} fabric. Please share GSM, gauge, and pricing details.`);
-  document.getElementById('modal-enquire').href = `contact.html?fabric=${code}`;
-  document.getElementById('modal-wa').href = `/whatsapp?text=${wa}`;
-
-  modal.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  modalPanel?.scrollTo(0, 0);
+const sheet = document.getElementById('fabric-sheet');
+function openSheet(code) {
+  const p = PRODUCTS[code];
+  if (!p || !sheet) return;
+  const el = id => document.getElementById(id);
+  const shown = document.querySelector(`.product-card[data-product="${code}"] img`);
+  el('sheet-img').src = shown.getAttribute('src');
+  el('sheet-img').alt = shown.alt;
+  el('sheet-title').textContent = p.name;
+  el('sheet-desc').textContent = p.desc;
+  const rows = [['GSM', p.gsm], ['Gauge', p.gauge], ['Construction', p.construction], ['Yarn', p.yarn], ['Used for', p.applications.join(', ')]];
+  el('sheet-specs').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  el('sheet-props').innerHTML = p.properties.map(x => `<li>${x}</li>`).join('');
+  el('sheet-enquire').href = `/contact.html?fabric=${code}`;
+  el('sheet-wa').href = '/whatsapp?text=' + encodeURIComponent(`Hello, I am interested in your ${p.name} fabric. Please share GSM, gauge, and pricing details.`);
+  sheet.showModal();
+  sheet.scrollTop = 0;
 }
-
-function closeModal() {
-  modal?.classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-document.querySelectorAll('.product-card[data-product]').forEach(card => {
-  card.addEventListener('click', () => openModal(card.dataset.product));
-});
-
-modal?.querySelector('.modal-close')?.addEventListener('click', closeModal);
-
-modal?.addEventListener('click', (e) => {
-  if (e.target === modal) closeModal();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
-});
+cards.forEach(c => c.querySelector('h2 button').addEventListener('click', () => openSheet(c.dataset.product)));
+sheet?.querySelector('.sheet-close').addEventListener('click', () => sheet.close());
+sheet?.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+const fromHash = () => openSheet(location.hash.slice(1).toUpperCase());
+if (sheet) { fromHash(); window.addEventListener('hashchange', fromHash); }

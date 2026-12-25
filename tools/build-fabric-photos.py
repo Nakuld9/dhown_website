@@ -6,7 +6,7 @@ see images/fabrics/SHOOT-LIST.md — then run:
     python tools/build-fabric-photos.py
 
 Idempotent: safe to re-run as more photos arrive. Fabrics with no photo keep
-their SVG placeholder.
+their rendered picture.
 """
 from __future__ import annotations
 
@@ -74,17 +74,17 @@ def rewrite(code: str, html: str) -> tuple[str, int]:
     """Point this fabric's <img> at the photo instead of the placeholder."""
     name = FABRICS[code]
     pat = re.compile(
-        r'(<img\s+src=")images/fabric-' + re.escape(code) + r'\.svg("[^>]*?\salt=")[^"]*(")',
+        r'(<img\s+src=")/?images/fabric-' + re.escape(code) + r'\.webp(?:"\s+srcset="[^"]*"\s+sizes="[^"]*)?("[^>]*?\salt=")[^"]*(")',
         re.I)
     alt = f"{name} knitted fabric close-up — DHOWN Hosiery Mills, Ludhiana"
-    html, n = pat.subn(rf'\1images/fabric-{code}.jpg\g<2>{alt}\3', html)
+    html, n = pat.subn(rf'\1/images/fabric-{code}.jpg\g<2>{alt}\3', html)
 
     # Real photos are heavy where the placeholders were not, so defer them.
     # .product-img is absolutely positioned and fills its card, so there is
     # no layout shift to guard against.
-    tag = re.compile(r'<img src="images/fabric-' + re.escape(code)
+    tag = re.compile(r'<img src="/images/fabric-' + re.escape(code)
                      + r'\.jpg"(?![^>]*loading=)([^>]*?)>')
-    html = tag.sub(rf'<img src="images/fabric-{code}.jpg" '
+    html = tag.sub(rf'<img src="/images/fabric-{code}.jpg" '
                    rf'loading="lazy" decoding="async"\1>', html)
     return html, n
 
