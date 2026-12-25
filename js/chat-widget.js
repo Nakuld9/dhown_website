@@ -9,13 +9,12 @@
   btn.setAttribute("aria-label", "Chat with us");
   btn.textContent = "Chat with us";
   btn.style.cssText =
-    "position:fixed;right:20px;bottom:20px;z-index:2147483647;background:#ffd400;" +
-    "color:#171200;border:none;border-radius:999px;padding:13px 20px;" +
+    "position:fixed;right:20px;bottom:20px;z-index:2147483647;background:#f4ae1f;" +
+    "color:#0a1e38;border:none;border-radius:4px;padding:13px 20px;" +
     "font:600 15px system-ui,-apple-system,Segoe UI,sans-serif;" +
     "box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer";
 
   frame = document.createElement("iframe");
-  frame.src = MES_URL + "/webchat";
   frame.title = "Chat with us";
   frame.style.cssText =
     "position:fixed;right:20px;bottom:80px;z-index:2147483647;width:380px;" +
@@ -24,6 +23,7 @@
 
   btn.addEventListener("click", function () {
     open = !open;
+    if (open && !frame.src) frame.src = MES_URL + "/webchat"; // load only when asked for
     frame.style.display = open ? "block" : "none";
     btn.textContent = open ? "Close chat" : "Chat with us";
   });
