@@ -1,3 +1,8 @@
 /home    /            301
 /index   /            301
 /product /products.html  301
+# Backstop for .assetsignore: internal folders are not part of the public site
+/erp     /  302
+/tools   /  302
+/erp/*   /  302
+/tools/* /  302

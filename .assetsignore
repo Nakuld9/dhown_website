@@ -1,0 +1,10 @@
+# Files in this repo that must never be uploaded to the public website.
+# Do not list _headers or _redirects here: Cloudflare needs to read them.
+.git
+.gitignore
+.claude
+/erp
+/tools
+*.md
+netlify.toml
+wrangler.toml
