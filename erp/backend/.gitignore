@@ -1,8 +1,0 @@
-.venv/
-.probe/
-__pycache__/
-*.pyc
-.env
-*.db
-.pytest_cache/
-.ruff_cache/
